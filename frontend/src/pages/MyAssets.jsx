@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
 
-const API = "http://localhost:5000/api/assets";
+const API = `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/assets`;
 
 export default function MyAssets() {
   const [assets, setAssets] = useState([]);

@@ -74,13 +74,42 @@ app.get("/api/health", (req, res) => {
   res.status(200).json({ status: "ok", timestamp: new Date().toISOString() });
 });
 
-// Connect to MongoDB and start server
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log("MongoDB connected");
-    app.listen(process.env.PORT || 5000, () => {
-      console.log(`Server running on port ${process.env.PORT || 5000}`);
-    });
-  })
-  .catch((err) => console.error("MongoDB connection error:", err));
+// Connect to MongoDB with retry logic and TLS compatibility
+async function connectDB() {
+  const maxRetries = 5;
+  let attempt = 0;
+
+  while (attempt < maxRetries) {
+    try {
+      await mongoose.connect(process.env.MONGO_URI, {
+        serverSelectionTimeoutMS: 30000,
+        socketTimeoutMS: 60000,
+        tls: true,
+        tlsAllowInvalidCertificates: false,
+        connectTimeoutMS: 30000,
+        heartbeatFrequencyMS: 10000,
+        maxPoolSize: 10,
+        minPoolSize: 1,
+      });
+      console.log("✅ MongoDB connected");
+      return;
+    } catch (err) {
+      attempt++;
+      console.log(
+        `⚠️ Connection attempt ${attempt}/${maxRetries} failed: ${err.message}`,
+      );
+      if (attempt < maxRetries) {
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+      }
+    }
+  }
+
+  console.error("❌ Could not connect to MongoDB after maximum retries");
+  process.exit(1);
+}
+
+connectDB().then(() => {
+  app.listen(process.env.PORT || 5000, () => {
+    console.log(`🚀 Server running on port ${process.env.PORT || 5000}`);
+  });
+});

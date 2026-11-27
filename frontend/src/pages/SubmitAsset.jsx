@@ -1,7 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
 
-const API = "http://localhost:5000/api/assets";
+const API = `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/assets`;
 
 const FORM_FIELDS = [
   { name: "title", label: "Research Title", required: true },

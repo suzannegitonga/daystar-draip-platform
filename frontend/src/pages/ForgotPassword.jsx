@@ -14,7 +14,7 @@ export default function ForgotPassword() {
     setMessage("");
     try {
       const res = await axios.post(
-        "http://localhost:5000/api/auth/forgot-password",
+        `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/auth/forgot-password`,
         { email },
       );
       setMessage(res.data.message);
@@ -34,7 +34,7 @@ export default function ForgotPassword() {
     setMessage("");
     try {
       const res = await axios.post(
-        "http://localhost:5000/api/auth/reset-password",
+        `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/auth/reset-password`,
         { token, newPassword },
       );
       setMessage(res.data.message);
